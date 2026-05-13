@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petit message...</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffafbd;
+            background-image: linear-gradient(45deg, #ffafbd 0%, #ffc3a0 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 85%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px 20px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            z-index: 10;
+        }
+
+        #image-container {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        img {
+            max-height: 100%;
+            max-width: 100%;
+            border-radius: 15px;
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 1.3rem;
+            margin: 0 0 40px 0;
+            min-height: 3rem;
+            line-height: 1.4;
+        }
+
+        .buttons-wrapper {
+            position: relative;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            border: none;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.1rem;
+        }
+
+        #yes-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 50px;
+            z-index: 100;
+        }
+
+        #no-btn {
+            background-color: #f44336;
+            color: white;
+            padding: 10px 25px;
+            font-size: 0.9rem;
+        }
+
+        #ticket {
+            display: none;
+            padding: 20px;
+            border: 2px dashed #d63384;
+            background: #fff;
+            border-radius: 15px;
+            margin-top: 10px;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .shake { animation: shake 0.3s linear; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="image-container">
+            <img id="display-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcmY5OHRyZWhlaG96YTg4OWdyOHJhaHVxYjVsaXR2dHc4YjM2Z3c2eCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/yZ7Xya4covzN1WhOAa/giphy.gif" alt="GIF">
+        </div>
+        
+        <h1 id="question">On se capte pour un date ? ✨</h1>
+
+        <div class="buttons-wrapper" id="btn-wrap">
+            <button id="yes-btn">OUI</button>
+            <button id="no-btn">Non</button>
+        </div>
+
+        <div id="ticket">
+            <p style="font-size: 1.6rem; margin: 0; font-weight: 900; color: #d63384;">YESSSS ! ✨</p>
+            <hr style="border: 0; border-top: 1px dashed #d63384; margin: 15px 0;">
+            <p style="color: #444; font-weight: 500;">Go s'organiser ça en DM alors.</p>
+        </div>
+    </div>
+
+    <audio id="love-audio">
+        <source src="https://www.myinstants.com/media/sounds/you-need-to-hang-up-that-computer-call.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const question = document.getElementById('question');
+        const gif = document.getElementById('display-gif');
+        const ticket = document.getElementById('ticket');
+        const audio = document.getElementById('love-audio');
+        const wrapper = document.getElementById('btn-wrap');
+
+        let scale = 1;
+        const messages = ["T'es sûre ?", "Même pas un café ?", "Allez...", "Regarde la taille du OUI là", "Dis oui !"];
+        let msgIndex = 0;
+
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            noBtn.classList.remove('shake');
+            void noBtn.offsetWidth; 
+            noBtn.classList.add('shake');
+
+            scale += 0.8;
+            yesBtn.style.transform = `scale(${scale})`;
+            noBtn.style.transform = `translateY(${scale * 15}px)`;
+
+            question.innerText = messages[msgIndex];
+            msgIndex = (msgIndex + 1) % messages.length;
+
+            if(scale > 2.5) {
+                gif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdGkwcGw2cXZxdWJzbTM3eTVkeXd6MG9zbjVoczF4YTZzMWl3eWh0byZlcD12MV9naWZzX3NlYXJjaCZjdD1n/7AzEXdIb1wyCTWJntb/giphy.gif";
+            }
+        });
+
+        yesBtn.addEventListener('click', () => {
+            question.style.display = 'none';
+            wrapper.style.display = 'none';
+            gif.src = "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3cXF5YTJjeDd4cDB1MWlhbDZ0MXQyZTNweG90NTZvbW11eTJ6NmJ2biZlcD12MV9naWZzX3NlYXJjaCZjdD1n/xUA7aZhmzXeCXq80Hm/giphy.gif";
+            ticket.style.display = 'block';
+            audio.play();
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.7 }
+            });
+        });
+    </script>
+</body>
+</html>
